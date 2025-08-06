@@ -1,0 +1,99 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Device {
+  id: ID!
+  userId: String!
+  deviceId: String!
+  deviceName: String!
+  deviceType: String
+  lastActiveAt: DateTime!
+  createdAt: DateTime!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type Session {
+  id: ID!
+  deviceId: String!
+  token: String!
+  expiresAt: DateTime!
+  isActive: Boolean!
+  createdAt: DateTime!
+  device: Device
+}
+
+type Query {
+  """디바이스 ID로 조회"""
+  device(id: ID!): Device!
+
+  """디바이스 고유 ID로 조회"""
+  deviceByDeviceId(deviceId: String!): Device!
+
+  """사용자의 모든 디바이스 조회"""
+  userDevices(userId: String!): [Device!]!
+
+  """활성 디바이스 수 조회"""
+  activeDeviceCount(userId: String!): Float!
+
+  """세션 ID로 조회"""
+  session(id: ID!): Session!
+
+  """토큰으로 세션 조회"""
+  sessionByToken(token: String!): Session!
+
+  """디바이스의 모든 세션 조회"""
+  deviceSessions(deviceId: String!): [Session!]!
+
+  """세션 유효성 검증"""
+  validateSession(token: String!): Boolean!
+}
+
+type Mutation {
+  """새 디바이스 등록"""
+  registerDevice(input: CreateDeviceInput!): Device!
+
+  """디바이스 정보 수정"""
+  updateDevice(input: UpdateDeviceInput!): Device!
+
+  """디바이스 제거"""
+  removeDevice(id: ID!): Boolean!
+
+  """사용자의 모든 디바이스 제거"""
+  removeAllUserDevices(userId: String!): Float!
+
+  """새 세션 생성"""
+  createSession(input: CreateSessionInput!): Session!
+
+  """세션 비활성화"""
+  deactivateSession(id: ID!): Session!
+
+  """디바이스의 모든 세션 비활성화"""
+  deactivateDeviceSessions(deviceId: String!): Float!
+
+  """만료된 세션 정리"""
+  cleanupExpiredSessions: Float!
+}
+
+input CreateDeviceInput {
+  userId: String!
+  deviceId: String!
+  deviceName: String!
+  deviceType: String
+}
+
+input UpdateDeviceInput {
+  id: ID!
+  deviceName: String
+  deviceType: String
+}
+
+input CreateSessionInput {
+  deviceId: String!
+  token: String!
+  expiresAt: DateTime!
+}

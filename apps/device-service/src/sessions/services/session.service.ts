@@ -2,7 +2,7 @@ import { Injectable, Inject, NotFoundException, BadRequestException } from '@nes
 import { ISessionRepository } from '../repositories/interfaces/session.repository.interface';
 import { Session } from '../entities/session.entity';
 import { CreateSessionInput } from '../dto/create-session.input';
-import { DeviceService } from '../../devices/services/device.service';
+import { GetDeviceDetailQuery } from '../../devices/application/queries/get-device-detail.query';
 
 @Injectable()
 export class SessionService {
@@ -11,12 +11,15 @@ export class SessionService {
   constructor(
     @Inject('ISessionRepository')
     private readonly sessionRepository: ISessionRepository,
-    private readonly deviceService: DeviceService,
+    private readonly getDeviceDetailQuery: GetDeviceDetailQuery,
   ) {}
 
   async createSession(input: CreateSessionInput): Promise<Session> {
     // 디바이스 존재 확인
-    await this.deviceService.getDevice(input.deviceId);
+    const device = await this.getDeviceDetailQuery.executeByPrimaryId(input.deviceId);
+    if (!device) {
+      throw new NotFoundException('디바이스를 찾을 수 없습니다.');
+    }
 
     // 동시 세션 제한 확인
     const activeSessions = await this.sessionRepository.findByDeviceId(input.deviceId);
